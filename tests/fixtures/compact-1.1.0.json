@@ -1,0 +1,405 @@
+{
+ "empty": {
+  "link": "connected",
+  "empty": {
+   "kind": "none",
+   "text": "No accounts reported."
+  },
+  "rows": [],
+  "more": 0,
+  "truncated": false,
+  "moreText": null
+ },
+ "offline-no-frame": {
+  "link": "offline",
+  "empty": {
+   "kind": "offline",
+   "text": "Waiting for RelayHall."
+  },
+  "rows": [],
+  "more": 0,
+  "truncated": false,
+  "moreText": null
+ },
+ "offline-last-frame": {
+  "link": "offline",
+  "empty": {
+   "kind": "offline",
+   "text": "Waiting for RelayHall."
+  },
+  "rows": [],
+  "more": 0,
+  "truncated": false,
+  "moreText": null
+ },
+ "one-reported": {
+  "link": "connected",
+  "empty": null,
+  "rows": [
+   {
+    "key": "[\"openai\",\"a1\"]",
+    "label": "Personal",
+    "provider": "openai",
+    "providerLabel": "OpenAI",
+    "sources": [
+     "openai-codex 1"
+    ],
+    "state": "reported",
+    "conflict": false,
+    "badge": "Reported",
+    "badgeDescription": null,
+    "quota": {
+     "label": "Weekly",
+     "used": 35,
+     "limit": 100,
+     "unit": "percent",
+     "percent": 35
+    },
+    "bar": {
+     "percent": 35
+    },
+    "extraWindows": 0,
+    "factLabel": "Weekly",
+    "factValue": "35 / 100 percent used",
+    "fact": "Weekly 35 / 100 percent used"
+   }
+  ],
+  "more": 0,
+  "truncated": false,
+  "moreText": null
+ },
+ "four-states": {
+  "link": "connected",
+  "empty": null,
+  "rows": [
+   {
+    "key": "[\"claude-code\",\"k1\"]",
+    "label": "Personal",
+    "provider": "claude-code",
+    "providerLabel": "Claude Code",
+    "sources": [
+     "claude-code 1"
+    ],
+    "state": "not-reported",
+    "conflict": false,
+    "badge": "Not reporting",
+    "badgeDescription": null,
+    "quota": null,
+    "bar": null,
+    "extraWindows": 0,
+    "factLabel": "No quota reported yet.",
+    "factValue": null,
+    "fact": "No quota reported yet."
+   },
+   {
+    "key": "[\"github-copilot\",\"g1\"]",
+    "label": "Personal",
+    "provider": "github-copilot",
+    "providerLabel": "GitHub Copilot",
+    "sources": [
+     "copilot 1"
+    ],
+    "state": "unsupported",
+    "conflict": false,
+    "badge": "Unsupported",
+    "badgeDescription": null,
+    "quota": null,
+    "bar": null,
+    "extraWindows": 0,
+    "factLabel": "No supported quota source.",
+    "factValue": null,
+    "fact": "No supported quota source."
+   },
+   {
+    "key": "[\"openai\",\"a1\"]",
+    "label": "Personal",
+    "provider": "openai",
+    "providerLabel": "OpenAI",
+    "sources": [
+     "openai-codex 1"
+    ],
+    "state": "reported",
+    "conflict": false,
+    "badge": "Reported",
+    "badgeDescription": null,
+    "quota": {
+     "label": "Weekly",
+     "used": 35,
+     "limit": 100,
+     "unit": "percent",
+     "percent": 35
+    },
+    "bar": {
+     "percent": 35
+    },
+    "extraWindows": 1,
+    "factLabel": "Weekly (+1)",
+    "factValue": "35 / 100 percent used",
+    "fact": "Weekly (+1) 35 / 100 percent used"
+   }
+  ],
+  "more": 1,
+  "truncated": false,
+  "moreText": "+1 more"
+ },
+ "twelve-accounts": {
+  "link": "connected",
+  "empty": null,
+  "rows": [
+   {
+    "key": "[\"openai\",\"n0\"]",
+    "label": "Account 0",
+    "provider": "openai",
+    "providerLabel": "OpenAI",
+    "sources": [
+     "openai-codex 1"
+    ],
+    "state": "reported",
+    "conflict": false,
+    "badge": "Reported",
+    "badgeDescription": null,
+    "quota": {
+     "label": "Weekly",
+     "used": 35,
+     "limit": 100,
+     "unit": "percent",
+     "percent": 35
+    },
+    "bar": {
+     "percent": 35
+    },
+    "extraWindows": 0,
+    "factLabel": "Weekly",
+    "factValue": "35 / 100 percent used",
+    "fact": "Weekly 35 / 100 percent used"
+   },
+   {
+    "key": "[\"openai\",\"n1\"]",
+    "label": "Account 1",
+    "provider": "openai",
+    "providerLabel": "OpenAI",
+    "sources": [
+     "openai-codex 1"
+    ],
+    "state": "reported",
+    "conflict": false,
+    "badge": "Reported",
+    "badgeDescription": null,
+    "quota": {
+     "label": "Weekly",
+     "used": 35,
+     "limit": 100,
+     "unit": "percent",
+     "percent": 35
+    },
+    "bar": {
+     "percent": 35
+    },
+    "extraWindows": 0,
+    "factLabel": "Weekly",
+    "factValue": "35 / 100 percent used",
+    "fact": "Weekly 35 / 100 percent used"
+   },
+   {
+    "key": "[\"openai\",\"n10\"]",
+    "label": "Account 10",
+    "provider": "openai",
+    "providerLabel": "OpenAI",
+    "sources": [
+     "openai-codex 1"
+    ],
+    "state": "reported",
+    "conflict": false,
+    "badge": "Reported",
+    "badgeDescription": null,
+    "quota": {
+     "label": "Weekly",
+     "used": 35,
+     "limit": 100,
+     "unit": "percent",
+     "percent": 35
+    },
+    "bar": {
+     "percent": 35
+    },
+    "extraWindows": 0,
+    "factLabel": "Weekly",
+    "factValue": "35 / 100 percent used",
+    "fact": "Weekly 35 / 100 percent used"
+   }
+  ],
+  "more": 9,
+  "truncated": false,
+  "moreText": "+9 more"
+ },
+ "truncated": {
+  "link": "connected",
+  "empty": null,
+  "rows": [
+   {
+    "key": "[\"openai\",\"a1\"]",
+    "label": "Personal",
+    "provider": "openai",
+    "providerLabel": "OpenAI",
+    "sources": [
+     "openai-codex 1"
+    ],
+    "state": "reported",
+    "conflict": false,
+    "badge": "Reported",
+    "badgeDescription": null,
+    "quota": {
+     "label": "Weekly",
+     "used": 35,
+     "limit": 100,
+     "unit": "percent",
+     "percent": 35
+    },
+    "bar": {
+     "percent": 35
+    },
+    "extraWindows": 0,
+    "factLabel": "Weekly",
+    "factValue": "35 / 100 percent used",
+    "fact": "Weekly 35 / 100 percent used"
+   }
+  ],
+  "more": 0,
+  "truncated": true,
+  "moreText": "More accounts than shown"
+ },
+ "pool-disagrees": {
+  "link": "connected",
+  "empty": null,
+  "rows": [
+   {
+    "key": "[\"openai\",\"a1\"]",
+    "label": "Personal",
+    "provider": "openai",
+    "providerLabel": "OpenAI",
+    "sources": [
+     "openai-codex 1",
+     "openai-codex 2"
+    ],
+    "state": "reported",
+    "conflict": true,
+    "badge": "Disagree",
+    "badgeDescription": "Weekly — Sources disagree — openai-codex 1: 35 / 100 percent used · openai-codex 2: 40 / 100 percent used",
+    "quota": {
+     "label": "Weekly",
+     "used": 40,
+     "limit": 100,
+     "unit": "percent",
+     "percent": 40
+    },
+    "bar": {
+     "percent": 40
+    },
+    "extraWindows": 0,
+    "factLabel": "Weekly",
+    "factValue": "40 / 100 percent used",
+    "fact": "Weekly 40 / 100 percent used"
+   }
+  ],
+  "more": 0,
+  "truncated": false,
+  "moreText": null
+ },
+ "reset-due": {
+  "link": "connected",
+  "empty": null,
+  "rows": [
+   {
+    "key": "[\"openai\",\"a1\"]",
+    "label": "Personal",
+    "provider": "openai",
+    "providerLabel": "OpenAI",
+    "sources": [
+     "openai-codex 1"
+    ],
+    "state": "awaiting",
+    "conflict": false,
+    "badge": "Awaiting",
+    "badgeDescription": "Awaiting fresh observation",
+    "quota": {
+     "label": "Weekly",
+     "used": 35,
+     "limit": 100,
+     "unit": "percent",
+     "percent": 35
+    },
+    "bar": null,
+    "extraWindows": 0,
+    "factLabel": "Last known: Weekly",
+    "factValue": "35 / 100 percent used",
+    "fact": "Last known: Weekly 35 / 100 percent used"
+   }
+  ],
+  "more": 0,
+  "truncated": false,
+  "moreText": null
+ },
+ "same-labels": {
+  "link": "connected",
+  "empty": null,
+  "rows": [
+   {
+    "key": "[\"openai\",\"a1\"]",
+    "label": "1 · Personal",
+    "provider": "openai",
+    "providerLabel": "OpenAI",
+    "sources": [
+     "openai-codex 1"
+    ],
+    "state": "reported",
+    "conflict": false,
+    "badge": "Reported",
+    "badgeDescription": null,
+    "quota": {
+     "label": "Weekly",
+     "used": 35,
+     "limit": 100,
+     "unit": "percent",
+     "percent": 35
+    },
+    "bar": {
+     "percent": 35
+    },
+    "extraWindows": 0,
+    "factLabel": "Weekly",
+    "factValue": "35 / 100 percent used",
+    "fact": "Weekly 35 / 100 percent used"
+   },
+   {
+    "key": "[\"openai\",\"a9\"]",
+    "label": "2 · Personal",
+    "provider": "openai",
+    "providerLabel": "OpenAI",
+    "sources": [
+     "openai-codex 1"
+    ],
+    "state": "reported",
+    "conflict": false,
+    "badge": "Reported",
+    "badgeDescription": null,
+    "quota": {
+     "label": "Daily",
+     "used": 12,
+     "limit": 50,
+     "unit": "requests",
+     "percent": 24
+    },
+    "bar": {
+     "percent": 24
+    },
+    "extraWindows": 0,
+    "factLabel": "Daily",
+    "factValue": "12 / 50 requests used",
+    "fact": "Daily 12 / 50 requests used"
+   }
+  ],
+  "more": 0,
+  "truncated": false,
+  "moreText": null
+ }
+}

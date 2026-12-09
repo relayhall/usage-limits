@@ -1,0 +1,745 @@
+/*
+ * UI-01. Every colour in this file resolves through RelayHall's published
+ * plugin theme tokens (--rh-*, GET <mount>/plugins/theme.css). There is
+ * deliberately NO prefers-color-scheme rule: the operating system's preference
+ * is not the host's Theme, and keying off it is exactly what made this widget
+ * render as a pale rectangle inside a dark sidebar. Where a fallback is needed
+ * it is a system colour (CanvasText, GrayText, Highlight, Canvas) or a neutral
+ * alpha, so a missing stylesheet degrades to something readable in either
+ * direction rather than to a hard-coded light or dark palette.
+ */
+* { box-sizing: border-box }
+/* Standalone fallback; ui.mjs pins the resolved host scheme when embedded. */
+:root { color-scheme: light dark }
+html { background: transparent }
+
+body {
+  margin: 0;
+  background: var(--rh-bg-app, transparent);
+  color: var(--rh-text-primary, CanvasText);
+  font: 14px/1.45 var(--rh-font-body, system-ui, sans-serif);
+}
+
+/* ---------------------------------------------------------- full page --- */
+main { max-width: 1000px; margin: auto; padding: var(--rh-space-4, 16px) }
+/* Full details retain complete legal names while fitting mobile widths. */
+body:not(.compact) main { overflow-wrap: anywhere }
+h1 { font-size: 22px; margin: 0 }
+h2 { font-size: 16px; letter-spacing: .02em; margin: 0 0 6px }
+h3 { margin: 0; font-size: 15px }
+section { margin: 16px 0 }
+
+article {
+  background: var(--rh-bg-surface, transparent);
+  border: 1px solid var(--rh-border-default, rgba(128, 128, 128, .35));
+  border-radius: var(--rh-radius-md, 12px);
+  padding: 14px;
+  margin: 10px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+}
+
+small { display: block; overflow-wrap: anywhere }
+#connection, #coverage, #page-foot, #page-setup, small, .notice, .empty, .more {
+  color: var(--rh-text-secondary, GrayText);
+}
+#page-setup { margin: 20px 0; font-size: 13px }
+#page-foot { font-size: 12px }
+.state { margin: 2px 0; color: var(--rh-text-secondary, GrayText) }
+article[data-state="reported"] .state { color: var(--rh-text-success, GrayText) }
+article[data-state="stale"] .state { color: var(--rh-text-warning, GrayText) }
+.window { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 6px 0 }
+progress { width: 100%; min-width: 0; max-width: 100%; height: 10px; accent-color: var(--rh-accent-color, Highlight) }
+/* The runtimes contributing to one provider account entry; the shown one leads in ink. */
+.sources {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--rh-text-secondary, GrayText);
+}
+.sources li[data-primary] { color: var(--rh-text-primary, CanvasText) }
+/* Different current readings from one account's sources: both shown, never merged. */
+.disagree {
+  justify-self: start;
+  max-width: 100%;
+  margin: 0;
+  padding: 1px 6px;
+  border: 1px solid var(--rh-border-default, GrayText);
+  border-radius: var(--rh-radius-sm, 6px);
+  font-size: 12px;
+  color: var(--rh-text-warning, CanvasText);
+}
+
+/* ------------------------------------------------------ sidebar widget ---
+ * UI-03; 1.4.0 (E445). Three lines per account, across the full width of the
+ * host's sidebar column: the name with "N% left", the bar (what is LEFT) with
+ * its pace pointer, and the window with its reset countdown and pace word.
+ * The surface is TRANSPARENT so the host's own sidebar block shows through
+ * and the widget follows it when ui.mjs also pins the iframe canvas to the
+ * host color-scheme.
+ *
+ * 1.4.1 (E458). The widget has NO container and no outer spacing of its own:
+ * the rows start at the frame's left edge and end at its right edge, directly
+ * under the host's heading. The spacing around them is the host's. A core that
+ * honours `ui.sidebar_widget.frame: "section"` draws the widget as a sidebar
+ * section (a heading that folds, then this frame at the sidebar's full content
+ * width); an older core still draws its bordered block around the frame, and
+ * that block's own padding then insets the rows. Either way the padding is the
+ * host's to add, so it is never added here a second time.
+ *
+ * `display: flow-root` keeps the last row's and the fold button's own 2 px
+ * margins INSIDE the wrapper the height is measured from. With no vertical
+ * padding on main they would otherwise collapse through it, the document would
+ * be 2 px taller than the height the widget reports, and the frame would scroll.
+ *
+ * 1.4.2 (E465). The widget has NO background of its own, anywhere and in every
+ * Theme: html, body, main and every row are transparent, so the sidebar's own
+ * background (translucent over the wallpaper) shows through. The only filled
+ * things are the bars. The browser's opaque iframe backdrop is a second source
+ * of "a panel": Chromium paints it whenever the iframe document's colour scheme
+ * differs from the embedding iframe element's, so ui.mjs gives the document the
+ * element's OWN scheme (never the Theme's). The type is the sidebar menu's:
+ * the menu item size (14 px, weight 400, the host's body family) for the name
+ * and "N% left", the meta size (12 px) for the provider, the window line, the
+ * badge and the empty line, the menu's tokens for ink (primary for the name and
+ * the figure as the active item has it, secondary for the window line as the
+ * account row has it, tertiary as the menu items and group headings have it for
+ * the provider, "Show fewer" and the idle badge).
+ *
+ * The 10 px that lines the rows up with the section heading and the menu's group
+ * headings is the HOST's: a core that draws the section frame insets the frame
+ * itself (its section body has `padding: 0 10px`, the inset of the heading and
+ * of the group headings), and the rows begin at 0 inside the frame. It is never
+ * added here as well: both layers together put the rows 10 px right of the
+ * heading and cost 20 px of row width a side (E465 review, round 1).
+ */
+body.compact {
+  background: transparent;
+  color: var(--rh-text-primary, CanvasText);
+  font: 400 14px/1.3 var(--rh-font-body, system-ui, sans-serif);
+}
+.compact main { display: flow-root; max-width: none; margin: 0; padding: 0 }
+.compact .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px }
+.compact .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: 6px;
+  row-gap: 3px;
+  align-items: baseline;
+}
+/* What is LEFT, beside the name: the figure the bar draws, in text. */
+.compact .row > .q {
+  grid-column: 3;
+  justify-self: end;
+  font-weight: 400;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--rh-text-primary, CanvasText);
+}
+/*
+ * The name leads and the provider follows on the same line - or does not appear.
+ * The line is one line tall and wraps: a provider that does not fit whole beside
+ * the name drops to a second line the box clips, so it is shown whole or not at
+ * all (a clipped glyph fragment before the badge reads as noise). The name alone
+ * on the line still shrinks and ellipsises. Focus lifts the clip (below), so the
+ * whole name wraps into view.
+ */
+.compact .who { min-width: 0; display: flex; flex-wrap: wrap; gap: 0 5px; align-items: baseline; overflow: hidden; block-size: 1.3em }
+.compact .who b { font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-inline-size: 100% }
+/*
+ * The provider is secondary: it never shrinks, it never takes more than half
+ * the line (a schema-legal 160-character provider ellipsises there instead of
+ * squeezing the account label, the primary identifier), and it gives way to the
+ * name by wrapping out of sight whole.
+ */
+.compact .who em {
+  font-style: normal;
+  font-size: 12px;
+  white-space: nowrap;
+  flex: none;
+  min-width: 0;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--rh-text-tertiary, GrayText);
+}
+.compact .badge {
+  grid-column: 2;
+  justify-self: end;
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* Keep the full meaning accessible while the visible badge stays one word. */
+.compact .badge-description {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.compact .row[data-state="reported"] .badge { color: var(--rh-text-success, GrayText) }
+.compact .row[data-state="stale"] .badge { color: var(--rh-text-warning, GrayText) }
+.compact .row[data-state="not-reported"] .badge { color: var(--rh-text-tertiary, GrayText) }
+/* Unsupported is meaningful status text, not a disabled control. */
+.compact .row[data-state="unsupported"] .badge { color: var(--rh-text-tertiary, GrayText) }
+.compact .row[data-state="offline"] .badge { color: var(--rh-text-tertiary, GrayText) }
+.compact .row[data-conflict] .badge { color: var(--rh-text-warning, GrayText) }
+/*
+ * Exactly one line, whatever the reporter calls its window: the window, "Last
+ * known:" when it is not current, the reset countdown; on the right the pace
+ * word (or a last known value when there is no bar).
+ */
+.compact .fact {
+  grid-column: 1 / -1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  column-gap: 6px;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--rh-text-secondary, GrayText);
+}
+.compact .fact em, .compact .fact b {
+  min-width: 0;
+  font-style: normal;
+  font-weight: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/*
+ * NO `justify-self: end` here. It sizes the box to its content and puts that
+ * box's end edge against the right of the track, so the content overflows
+ * towards the START, `text-overflow` (which only ever acts on the END edge)
+ * never fires, and a 41-character quota value loses its leading digits with
+ * nothing on screen to say so — measured at 4613px hidden, no ellipsis. A
+ * silently halved number is the one thing this plugin exists not to do.
+ *
+ * Stretched, the box is the track's width, so the overflow is internal and at
+ * the end edge and the ellipsis renders. `text-align: end` over a stretched box
+ * was MEASURED to behave identically to this and would also have been correct;
+ * it is refused by the gate in tests/presentation.test.mjs not because it is
+ * broken but to keep this declaration at the single configuration the
+ * truncation and height evidence was gathered against, so that changing it
+ * costs a re-measurement rather than a plausible-looking swap.
+ *
+ * Nothing moves in the ordinary case: the track is `auto`, so when there is
+ * room the box is exactly the value's width and still sits flush right.
+ */
+.compact .fact b { justify-self: stretch }
+/*
+ * 1.4.0 (E445). The bar is the share LEFT: it drains towards zero. Its tone
+ * comes from the host's status tokens: calm (info, blue) while plenty is left,
+ * good (success, green) when used slower than time passes, warn (warning,
+ * yellow) at 30 % left and below or when used faster than time passes,
+ * critical (danger, red) at 10 % left and below (view.mjs: LEFT, PACE_BAND,
+ * toneOf). A stale bar keeps its tone and is hatched.
+ */
+.compact .gauge {
+  grid-column: 1 / -1;
+  position: relative;
+  display: block;
+  padding-block-end: 5px;
+}
+.compact .bar {
+  display: block;
+  block-size: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--rh-border-default, rgba(128, 128, 128, .35));
+}
+.compact .bar i { display: block; block-size: 100%; border-radius: inherit; background-color: var(--rh-status-info, Highlight) }
+.compact .row[data-tone="good"] .bar i { background-color: var(--rh-status-success, Highlight) }
+.compact .row[data-tone="warn"] .bar i { background-color: var(--rh-status-warning, Highlight) }
+.compact .row[data-tone="critical"] .bar i { background-color: var(--rh-status-danger, Highlight) }
+.compact .row[data-stale] .bar i {
+  background-image: repeating-linear-gradient(135deg, transparent 0 3px, var(--rh-bg-app, Canvas) 3px 5px);
+}
+/*
+ * The pace pointer: a small arrow under the bar, with a tick across it, at the
+ * share of the window already gone, measured from the bar's empty (right) end,
+ * where usage drains it (ui.mjs sets --at, the elapsed share). While the fill
+ * reaches past the pointer, more is left than time: used slower than time
+ * passes. 1.4.1 (E458): the rows have no padding, so the arrow's tip is kept
+ * 4 px (half its width) inside the bar's ends instead of being cut by the frame.
+ */
+.compact .pointer {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: clamp(4px, var(--at, 0%), calc(100% - 4px));
+  inline-size: 0;
+  block-size: 0;
+  border-inline: 4px solid transparent;
+  border-block-end: 5px solid var(--rh-text-primary, CanvasText);
+  transform: translateX(50%);
+}
+.compact .pointer::before {
+  content: '';
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: -1px;
+  inline-size: 2px;
+  block-size: 6px;
+  background: var(--rh-text-primary, CanvasText);
+}
+/*
+ * Every line in the widget is exactly one line. That is not a typographic
+ * preference: if a line could re-wrap, the widget's height would depend on its
+ * WIDTH, a scrollbar appearing or leaving would change the height we report,
+ * and the host's answer would change the question. One line each makes the
+ * reported height a function of the row count alone, so the exchange settles.
+ */
+.compact .empty, .compact .more {
+  margin: 2px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.compact .empty { font-size: 12px }
+
+/*
+ * 1.3.0 (E409). The "+N more" line is the button that unfolds the widget, so it
+ * keeps that line's one-line box and only gains what a control needs: a
+ * pointer and a visible focus ring.
+ *
+ * 1.4.2 (E465). It is drawn as the sidebar draws its own links and actions
+ * (`.sidebar-nav-link`): the menu item's size and weight, the tertiary ink the
+ * menu items use, no underline, no background; on hover the ink rises to the
+ * primary. The menu's hover wash is not drawn: the rows begin at the frame's
+ * edge, so a wash wider than the text would be cut by the frame.
+ */
+.compact button.more {
+  display: block;
+  max-width: 100%;
+  padding: 2px 0;
+  margin: 2px 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  font: inherit;
+  color: var(--rh-text-tertiary, GrayText);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+.compact button.more:hover { color: var(--rh-text-primary, CanvasText) }
+/*
+ * Rows are focusable so the keyboard can reach a name the row has no room for.
+ * While a row has focus its name wraps instead of ellipsising, so the whole
+ * name is on screen; the frame grows with it (1.3.1, `grow`), or scrolls on a
+ * host that keeps the declared height.
+ *
+ * 1.3.1 (E433): nothing in the compact view may scroll on its own - no
+ * scrollable overflow and no capped height anywhere in this file (gated in
+ * tests/grow.test.mjs and by browser gate 5). The open list is as tall as its
+ * rows, the host sizes the frame to it, and the sidebar column scrolls.
+ */
+/*
+ * 1.4.1 (E458): the rows reach the frame's edges, so a focus ring drawn OUTSIDE
+ * the row would be cut off by the frame. It is drawn inside the row instead, and
+ * the focused row takes a little inline padding so the ring never sits on text.
+ */
+.compact .row:focus-visible, .compact button.more:focus-visible {
+  outline: 2px solid var(--rh-accent-color, Highlight);
+  outline-offset: -2px;
+  padding-inline: 4px;
+  border-radius: 2px;
+}
+.compact .row:focus .who { block-size: auto }
+.compact .row:focus .who b {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (forced-colors: active) {
+  article { border: 1px solid CanvasText }
+  progress { accent-color: Highlight }
+  .compact .bar { background: Canvas; border: 1px solid CanvasText }
+  .compact .bar i, .compact .row[data-tone] .bar i { background: Highlight }
+  .compact .pointer { border-block-end-color: CanvasText }
+  .compact .pointer::before { background: CanvasText }
+}
+
+/* ----------------------------------------------------- budgets workspace --- */
+.head-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rh-space-2, 8px);
+}
+.page-tabs {
+  display: inline-flex;
+  gap: 6px;
+}
+.tab-btn {
+  padding: 6px 12px;
+  border-radius: var(--rh-radius-sm, 6px);
+  border: 1px solid var(--rh-border-default, GrayText);
+  background: var(--rh-bg-surface, transparent);
+  color: var(--rh-text-secondary, CanvasText);
+  font: inherit;
+  cursor: pointer;
+}
+.tab-btn[aria-pressed="true"] {
+  background: var(--rh-accent-color, Highlight);
+  border-color: var(--rh-accent-color, Highlight);
+  color: var(--rh-text-on-fill, Canvas);
+  font-weight: 600;
+}
+.budgets-header { margin: 8px 0 12px }
+.budgets-banner {
+  padding: 8px 12px;
+  border-radius: var(--rh-radius-sm, 6px);
+  border: 1px solid var(--rh-border-default, GrayText);
+  background: var(--rh-bg-elevated, transparent);
+  color: var(--rh-text-success, CanvasText);
+}
+.budgets-error {
+  padding: 8px 12px;
+  border-radius: var(--rh-radius-sm, 6px);
+  border: 1px solid var(--rh-border-strong, GrayText);
+  background: var(--rh-bg-elevated, transparent);
+  color: var(--rh-text-error, CanvasText);
+}
+.budgets-card {
+  background: var(--rh-bg-surface, transparent);
+  border: 1px solid var(--rh-border-default, GrayText);
+  border-radius: var(--rh-radius-md, 12px);
+  padding: 16px;
+  margin: 12px 0;
+}
+.budgets-inline-form, .budgets-presets, .budgets-submit-row, .budget-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.budgets-form, .budgets-advanced-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+.budgets-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.budgets-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--rh-text-primary, CanvasText);
+}
+.budgets-input, .budgets-select {
+  width: 100%;
+  max-width: 520px;
+  padding: 7px 10px;
+  border: 1px solid var(--rh-border-default, GrayText);
+  border-radius: var(--rh-radius-sm, 6px);
+  background: var(--rh-bg-elevated, Canvas);
+  color: var(--rh-text-primary, CanvasText);
+  font: inherit;
+}
+.budgets-btn {
+  padding: 7px 14px;
+  border-radius: var(--rh-radius-sm, 6px);
+  border: 1px solid var(--rh-border-default, GrayText);
+  font: inherit;
+  cursor: pointer;
+}
+.budgets-btn-primary {
+  background: var(--rh-accent-color, Highlight);
+  border-color: var(--rh-accent-color, Highlight);
+  color: var(--rh-text-on-fill, Canvas);
+  font-weight: 500;
+}
+.budgets-btn-secondary {
+  background: var(--rh-bg-elevated, transparent);
+  color: var(--rh-text-primary, CanvasText);
+}
+.budgets-btn-danger {
+  background: transparent;
+  border-color: var(--rh-danger-color, GrayText);
+  color: var(--rh-text-error, CanvasText);
+}
+.budget-item-head, .budgets-calculator-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.budget-state-badge, .budgets-calc-badge {
+  padding: 2px 8px;
+  border-radius: var(--rh-radius-sm, 6px);
+  border: 1px solid var(--rh-border-default, GrayText);
+  font-size: 12px;
+  font-family: var(--rh-font-mono, monospace);
+  color: var(--rh-text-primary, CanvasText);
+}
+.budget-item[data-budget-state="on_plan"] .budget-state-badge { color: var(--rh-text-success, CanvasText) }
+.budget-item[data-budget-state="warning"] .budget-state-badge { color: var(--rh-text-warning, CanvasText) }
+.budget-item[data-budget-state="blocked"] .budget-state-badge { color: var(--rh-text-error, CanvasText) }
+.budget-item[data-budget-state="stale"] .budget-state-badge { color: var(--rh-text-warning, CanvasText) }
+.budgets-calculator {
+  padding: 12px 14px;
+  border-radius: var(--rh-radius-sm, 6px);
+  border: 1px solid var(--rh-border-strong, GrayText);
+  background: var(--rh-bg-elevated, transparent);
+  display: grid;
+  gap: 4px;
+}
+.budgets-calc-badge {
+  color: var(--rh-text-accent, CanvasText);
+  border-color: var(--rh-accent-color, Highlight);
+  font-weight: 600;
+}
+.budgets-calc-line, .budget-metrics {
+  margin: 2px 0;
+  font-size: 13px;
+  color: var(--rh-text-secondary, CanvasText);
+}
+.budgets-advanced {
+  padding: 10px 12px;
+  border: 1px solid var(--rh-border-subtle, GrayText);
+  border-radius: var(--rh-radius-sm, 6px);
+}
+.budgets-advanced > summary {
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--rh-text-secondary, CanvasText);
+}
+.budgets-check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 13px;
+  color: var(--rh-text-secondary, CanvasText);
+}
+
+.budgets-warnings-panel {
+  border-color: var(--rh-border-strong, GrayText);
+}
+.budgets-warnings-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.budgets-warning-badge {
+  padding: 2px 8px;
+  border-radius: var(--rh-radius-sm, 6px);
+  border: 1px solid var(--rh-border-default, GrayText);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rh-text-warning, CanvasText);
+}
+.budgets-warning-badge[data-unseen="0"] {
+  color: var(--rh-text-secondary, GrayText);
+}
+.budgets-stale-alert {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--rh-radius-sm, 6px);
+  border: 1px solid var(--rh-border-strong, GrayText);
+  color: var(--rh-text-error, CanvasText);
+  font-weight: 600;
+}
+.budgets-warning-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.budgets-warning-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--rh-border-subtle, GrayText);
+  border-radius: var(--rh-radius-sm, 6px);
+}
+.budgets-warning-row[data-seen="true"] {
+  opacity: 0.78;
+}
+.budgets-member-picker {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--rh-border-subtle, GrayText);
+  border-radius: var(--rh-radius-sm, 6px);
+}
+.budgets-member-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.budgets-member-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border: 1px solid var(--rh-border-default, GrayText);
+  border-radius: var(--rh-radius-sm, 6px);
+  font-size: 12px;
+  color: var(--rh-text-secondary, CanvasText);
+}
+.budgets-overrides-box, .budgets-release-panel {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--rh-border-subtle, GrayText);
+  border-radius: var(--rh-radius-sm, 6px);
+  background: var(--rh-bg-elevated, transparent);
+  display: grid;
+  gap: 6px;
+}
+.budgets-release-panel {
+  border-color: var(--rh-border-strong, GrayText);
+  color: var(--rh-text-warning, CanvasText);
+}
+.budgets-release-code {
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--rh-border-subtle, GrayText);
+  border-radius: var(--rh-radius-sm, 6px);
+  font-family: var(--rh-font-mono, monospace);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--rh-text-primary, CanvasText);
+}
+.budgets-chart-wrap {
+  margin-top: 8px;
+  display: grid;
+  gap: 4px;
+}
+.burn-chart-svg {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  display: block;
+}
+.burn-chart-grid {
+  stroke: var(--rh-border-subtle, GrayText);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  fill: none;
+}
+.burn-chart-axis {
+  stroke: var(--rh-border-default, GrayText);
+  stroke-width: 1.25;
+  fill: none;
+}
+.burn-chart-label {
+  fill: var(--rh-text-secondary, GrayText);
+  font-size: 10px;
+  font-family: var(--rh-font-mono, monospace);
+}
+.burn-chart-plan {
+  stroke: var(--rh-text-secondary, GrayText);
+  stroke-width: 1.75;
+  stroke-dasharray: 4 3;
+  fill: none;
+}
+.burn-chart-warn {
+  stroke: var(--rh-text-warning, CanvasText);
+  stroke-width: 1.75;
+  stroke-dasharray: 5 3;
+  fill: none;
+}
+.burn-chart-block {
+  stroke: var(--rh-text-error, var(--rh-text-warning, CanvasText));
+  stroke-width: 2;
+  fill: none;
+}
+.burn-chart-used {
+  stroke: var(--rh-accent-color, Highlight);
+  stroke-width: 2.5;
+  fill: none;
+}
+.burn-chart-used-dot {
+  fill: var(--rh-accent-color, Highlight);
+}
+.burn-chart-pool {
+  stroke: var(--rh-text-success, var(--rh-accent-color, Highlight));
+  stroke-width: 2;
+  stroke-dasharray: 2 2;
+  fill: none;
+}
+.burn-chart-reset-marker {
+  stroke: var(--rh-text-warning, CanvasText);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 2;
+}
+.burn-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--rh-text-secondary, GrayText);
+}
+.budgets-templates-bar {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--rh-border-subtle, GrayText);
+  border-radius: var(--rh-radius-sm, 6px);
+  background: var(--rh-bg-elevated, transparent);
+}
+.budgets-template-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.budgets-template-note, .budgets-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--rh-text-secondary, CanvasText);
+}
+.budgets-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.budgets-day-cell {
+  display: grid;
+  gap: 4px;
+}
+.budgets-quiet-fields {
+  display: grid;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--rh-border-subtle, GrayText);
+  border-radius: var(--rh-radius-sm, 6px);
+}
+.budgets-disclosure {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--rh-text-secondary, CanvasText);
+}
+
+/* 1.8.0 Overview: the Session and model usage rollups (host tokens only). */
+#rollups .rollup-window, #rollups .rollup-line { margin: 6px 0; color: var(--rh-text-secondary, GrayText) }
+.rollup-totals { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 16px; margin: 8px 0 }
+.rollup-totals dt { color: var(--rh-text-secondary, GrayText); font-size: 12px }
+.rollup-totals dd { margin: 0; font-variant-numeric: tabular-nums }
+.rollup-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-variant-numeric: tabular-nums }
+.rollup-table caption { text-align: start; font-weight: 600; padding: 4px 0 }
+.rollup-table th, .rollup-table td { text-align: start; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--rh-border-default, GrayText); overflow-wrap: anywhere }

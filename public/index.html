@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Budgets &amp; Usage Limits</title>
+<!-- The host's Theme first, this plugin's rules second (UI-01). ui.mjs
+     re-points this link at the host's ACTIVE Theme once it can read it. -->
+<link id="rh-theme" rel="stylesheet" href="/api/plugins/theme.css">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+<header id="page-head">
+<div class="head-bar">
+<h1>Budgets &amp; Usage Limits</h1>
+<nav class="page-tabs" aria-label="Views">
+<button type="button" id="tab-quotas" class="tab-btn" aria-pressed="true">Overview &amp; Quotas</button>
+<button type="button" id="tab-budgets" class="tab-btn" aria-pressed="false">Budgets</button>
+</nav>
+</div>
+<p id="connection" role="status"></p>
+</header>
+<div id="accounts"></div>
+<p id="coverage"></p>
+<section id="page-overview">
+<h2>Budgets</h2>
+<p id="budgets-summary" role="status"></p>
+<h2>Session and model usage</h2>
+<div id="rollups"></div>
+</section>
+<section id="page-budgets" hidden></section>
+<section id="page-setup">
+<h2>Reporter setup</h2>
+<p>Accounts appear here only after the credential-owning runtime registers them and an authorized reporter sends observations. Registration, transport and the provider support matrix are described in this plugin's <code>docs/install.md</code> and <code>docs/provider-support.md</code>. Nothing on this page changes a Connector, a credential or a provider account.</p>
+</section>
+<footer id="page-foot">Provider-reported quotas and per-connector burn budgets for your registered accounts.</footer>
+</main>
+<script type="module" src="./ui.mjs"></script>
+</body>
+</html>

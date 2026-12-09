@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readCodexQuota} from '../collectors/codex-runtime.mjs';
+test('real bounded subprocess exchanges only initialize and read quota RPCs',async()=>{const result=await readCodexQuota({command:process.execPath,args:['tests/fixtures/codex-server.mjs']});assert.equal(result.rateLimits.primary.usedPercent,12);});
+test('unresponsive runtime is bounded and raw output is not an error leak',async()=>{await assert.rejects(readCodexQuota({command:process.execPath,args:['-e','setInterval(()=>{},1000)'],timeoutMs:150}),/Codex quota unavailable/);});

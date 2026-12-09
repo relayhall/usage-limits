@@ -1,0 +1,10 @@
+.git
+private
+node_modules
+dist
+coverage
+graphify-out
+tests
+src/__tests__
+collectors
+docs

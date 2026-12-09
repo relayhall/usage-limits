@@ -1,0 +1,181 @@
+{
+  "schema_version": "rh.plugin/1",
+  "name": "usage-limits",
+  "version": "1.8.0",
+  "description": "Budgets and account-scoped provider quota windows",
+  "relayhall": {
+    "api_version": 1,
+    "trust": "installed",
+    "min_version": "1.0.0-beta.113",
+    "capabilities": [
+      "usage.quotas",
+      "telemetry.sessions"
+    ]
+  },
+  "docker": {
+    "image": "relayhall-usage-limits:1.8.0",
+    "build": ".",
+    "environment": {
+      "PORT": "3031"
+    }
+  },
+  "api": {
+    "base_path": "/plugins/usage-limits",
+    "internal_port": 3031,
+    "health": "/health",
+    "allow": [
+      {
+        "path": "/",
+        "methods": [
+          "GET",
+          "HEAD"
+        ],
+        "capability": "view"
+      },
+      {
+        "path": "/api/budgets",
+        "methods": [
+          "POST",
+          "PUT",
+          "PATCH",
+          "DELETE"
+        ],
+        "capability": "manage"
+      },
+      {
+        "path": "/api/enrolment",
+        "methods": [
+          "POST",
+          "PUT",
+          "DELETE"
+        ],
+        "capability": "manage"
+      },
+      {
+        "path": "/api/groups",
+        "methods": [
+          "POST",
+          "PUT",
+          "PATCH",
+          "DELETE"
+        ],
+        "capability": "manage"
+      },
+      {
+        "path": "/api/overrides",
+        "methods": [
+          "POST",
+          "PUT",
+          "PATCH",
+          "DELETE"
+        ],
+        "capability": "manage"
+      },
+      {
+        "path": "/api/warnings",
+        "methods": [
+          "POST",
+          "PUT",
+          "PATCH",
+          "DELETE"
+        ],
+        "capability": "manage"
+      },
+      {
+        "path": "/api/admin",
+        "methods": [
+          "GET",
+          "HEAD",
+          "POST",
+          "PUT",
+          "PATCH",
+          "DELETE"
+        ],
+        "capability": "admin"
+      }
+    ]
+  },
+  "ui": {
+    "enabled": true,
+    "embedding": "proxy",
+    "sidebar": [
+      {
+        "label": "Budgets & usage",
+        "icon": "chart-no-axes-combined",
+        "path": "/usage-limits"
+      }
+    ],
+    "routes": [
+      {
+        "path": "/usage-limits",
+        "proxy_to": "/"
+      },
+      {
+        "path": "/usage-limits/budgets",
+        "proxy_to": "/budgets"
+      },
+      {
+        "path": "/usage-limits/avatar",
+        "proxy_to": "/avatar"
+      }
+    ],
+    "sidebar_widget": {
+      "path": "/avatar",
+      "height": 212,
+      "grow": true,
+      "frame": "section"
+    },
+    "settings_schema": [
+      {
+        "key": "sidebar-accounts",
+        "label": "Accounts in the sidebar",
+        "help": "The sidebar widget lists every account. A viewer who folds it with \"Show fewer\" sees this many, with the rest counted as \"+N more\" (pressing that unfolds it again). The full page always lists every account. Folded, the widget has room for at most three.",
+        "type": "integer",
+        "min": 1,
+        "max": 3,
+        "default": 3,
+        "scope": "account_overridable"
+      },
+      {
+        "key": "expected-providers",
+        "label": "Providers you expect to report",
+        "help": "The full page names each of these providers that has no reporting account yet. A provider left out is not named there; its accounts are still shown whenever they report.",
+        "type": "multi_enum",
+        "options": [
+          {
+            "value": "openai",
+            "label": "OpenAI"
+          },
+          {
+            "value": "github-copilot",
+            "label": "GitHub Copilot"
+          },
+          {
+            "value": "claude-code",
+            "label": "Claude Code"
+          },
+          {
+            "value": "antigravity",
+            "label": "Antigravity"
+          }
+        ],
+        "default": [
+          "openai",
+          "github-copilot",
+          "claude-code",
+          "antigravity"
+        ],
+        "scope": "account_overridable"
+      },
+      {
+        "key": "sidebar-grouping",
+        "label": "Group the sidebar by provider",
+        "help": "On: the sidebar widget shows one row per provider (for example \"Claude Code \u00b7 3 accounts\") drawn from its tightest account, the one with the least left, with that account's own reset and pace. Never a sum: windows differ per account. The full page always lists every account. Off: one row per account.",
+        "type": "boolean",
+        "default": false,
+        "scope": "account_overridable"
+      }
+    ]
+  },
+  "license": "MIT"
+}
